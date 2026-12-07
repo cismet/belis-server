@@ -28,7 +28,7 @@ public enum BelisServerResources {
     //~ Enum constants ---------------------------------------------------------
 
     MOTD_PROPERTIES(new TextServerResource("/motd/belis2.properties")),
-
+    BACKUP_MAIL_PROPERTIES(new TextServerResource("/backupmail/mail_configuration.properties")),
     WEBDAV(new TextServerResource("/webdav/WebDav.properties"));
 
     //~ Instance fields --------------------------------------------------------
