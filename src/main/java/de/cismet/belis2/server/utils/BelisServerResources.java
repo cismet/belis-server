@@ -14,6 +14,7 @@ package de.cismet.belis2.server.utils;
 
 import lombok.Getter;
 
+import de.cismet.cids.utils.serverresources.JsonServerResource;
 import de.cismet.cids.utils.serverresources.ServerResource;
 import de.cismet.cids.utils.serverresources.TextServerResource;
 
@@ -28,7 +29,7 @@ public enum BelisServerResources {
     //~ Enum constants ---------------------------------------------------------
 
     MOTD_PROPERTIES(new TextServerResource("/motd/belis2.properties")),
-
+    BACKUP_MAIL_JSON(new JsonServerResource("/backupmail/mail_configuration.json")),
     WEBDAV(new TextServerResource("/webdav/WebDav.properties"));
 
     //~ Instance fields --------------------------------------------------------
