@@ -18,10 +18,7 @@ import Sirius.server.middleware.interfaces.domainserver.MetaServiceStore;
 import Sirius.server.middleware.types.MetaClass;
 import Sirius.server.newuser.User;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
-import org.apache.commons.io.IOUtils;
-
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -36,16 +33,14 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.stream.Collectors;
 
-import de.cismet.belis2.server.utils.BelisServerResources;
-import de.cismet.belis2.server.utils.VkMailConfigJson;
+import de.cismet.belis2.server.utils.BelisBackupMailProperties;
 
 import de.cismet.cids.server.actions.CsvExportServerAction;
 import de.cismet.cids.server.actions.ServerAction;
 import de.cismet.cids.server.actions.ServerActionParameter;
 import de.cismet.cids.server.actions.UserAwareServerAction;
-
-import de.cismet.cids.utils.serverresources.ServerResourcesLoader;
 
 import de.cismet.connectioncontext.AbstractConnectionContext;
 import de.cismet.connectioncontext.ConnectionContext;
@@ -170,10 +165,7 @@ public class CreateBackupDataAction implements UserAwareServerAction, MetaServic
             FileUtils.zipDirectory(backupDir, backupFile);
 
             try {
-                final VkMailConfigJson mailConfig =
-                    new ObjectMapper().readValue(ServerResourcesLoader.getInstance().loadText(
-                            BelisServerResources.BACKUP_MAIL_JSON.getValue()),
-                        VkMailConfigJson.class);
+                final BelisBackupMailProperties mailConfig = BelisBackupMailProperties.load();
 
                 // copy the zip file to the storage place
                 final File file = new File(mailConfig.getFilePath(), backupFile.getName());
@@ -232,7 +224,11 @@ public class CreateBackupDataAction implements UserAwareServerAction, MetaServic
 
         final Process process = builder.start();
         final InputStream is = process.getInputStream();
-        final String ausgabe_is = IOUtils.toString(new InputStreamReader(is));
+        final String ausgabe_is;
+
+        try(final BufferedReader reader = new BufferedReader(new InputStreamReader(is))) {
+            ausgabe_is = reader.lines().collect(Collectors.joining("\n"));
+        }
         String ausgabe = "";
 
         if ((ausgabe_is != null) && (ausgabe_is.length() > 0)) {
